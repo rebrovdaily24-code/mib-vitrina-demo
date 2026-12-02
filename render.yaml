@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: mib-vitrina-demo
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: "pip install --upgrade pip && pip install -r requirements-render.txt"
+    startCommand: "python -m webapp.server"
+    envVars:
+      - key: WEBAPP_PORT
+        value: 10000
+      - key: DB_PATH
+        value: /opt/render/project/src/data/app.db
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: BOT_TOKEN
+        sync: false

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f5f4">
+  <title>Магазин</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body data-screen="catalog">
+  <div class="refresh-bar" id="refresh-bar" role="status" aria-live="polite" hidden>
+    <span class="refresh-bar-inner"><span class="refresh-bar-label">Обновление…</span></span>
+  </div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-head">
+        <div class="brand">
+          <p class="eyebrow" id="tagline">Каталог</p>
+          <h1 class="brand-name" id="shop-name">Магазин</h1>
+        </div>
+        <button class="round-btn" id="search-toggle" type="button" aria-label="Поиск" aria-expanded="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M13 13l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <label class="search" for="q" id="search-box">
+        <svg class="search-icon" viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M13 13l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <input id="q" type="search" inputmode="search" placeholder="Название, бренд или артикул"
+               autocomplete="off" enterkeyhint="search" aria-label="Поиск по каталогу">
+        <button class="search-clear" id="q-clear" type="button" aria-label="Очистить поиск" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </label>
+    </div>
+  </header>
+
+  <main class="app" id="app">
+    <!-- Каталог -->
+    <section class="screen" id="screen-catalog" data-screen="catalog" tabindex="-1">
+      <header class="screen-head">
+        <h2 class="screen-title">Каталог</h2>
+        <span class="screen-count" id="catalog-count"></span>
+      </header>
+      <nav class="chips" id="chips" aria-label="Категории" hidden></nav>
+      <div class="catalog-tools" id="catalog-tools">
+        <button class="tools-btn" id="filters-open" type="button" aria-haspopup="dialog" aria-expanded="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M6 10h8M8.5 14h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Фильтры</span>
+          <span class="tools-badge" id="filters-badge" hidden></span>
+        </button>
+        <label class="sort" for="sort">
+          <select id="sort" aria-label="Сортировка">
+            <option value="">По порядку</option>
+            <option value="price_asc">Сначала дешёвые</option>
+            <option value="price_desc">Сначала дорогие</option>
+            <option value="new">Новинки</option>
+            <option value="popular">Популярные</option>
+          </select>
+        </label>
+      </div>
+      <section class="grid" id="grid" aria-busy="true" aria-label="Товары"></section>
+    </section>
+
+    <!-- Избранное -->
+    <section class="screen" id="screen-favorites" data-screen="favorites" hidden>
+      <header class="screen-head">
+        <h2 class="screen-title">Избранное</h2>
+        <span class="screen-count" id="fav-count"></span>
+      </header>
+      <section class="grid" id="fav-grid" aria-busy="false" aria-label="Избранные товары"></section>
+    </section>
+
+    <!-- Корзина -->
+    <section class="screen" id="screen-cart" data-screen="cart" hidden>
+      <header class="screen-head">
+        <h2 class="screen-title">Корзина</h2>
+        <span class="screen-count" id="cart-count"></span>
+      </header>
+      <div class="cart-body" id="cart-body" aria-busy="false"></div>
+
+      <form class="promo" id="promo-form" novalidate autocomplete="off" hidden>
+        <label class="field">
+          <span class="field-label">Промокод</span>
+          <span class="field-row">
+            <input id="promo-code" type="text" inputmode="text" autocapitalize="characters"
+                   placeholder="Например, SALE10" aria-label="Промокод" maxlength="32">
+            <button class="btn btn-ghost" id="promo-apply" type="submit">Применить</button>
+          </span>
+        </label>
+        <p class="hint-line" id="promo-note" role="status" hidden></p>
+      </form>
+
+      <div class="summary" id="cart-summary" hidden>
+        <div class="summary-row"><span id="sum-items-label">Товары</span><b id="sum-items">0</b></div>
+        <div class="summary-row is-discount" id="sum-discount-row" hidden><span>Скидка</span><b id="sum-discount">0</b></div>
+        <div class="summary-row is-total"><span>Итого</span><b id="sum-total">0</b></div>
+      </div>
+
+      <div class="cart-actions" id="cart-actions" hidden>
+        <button class="btn btn-primary btn-block btn-lg" id="cart-checkout" type="button">Оформить заказ</button>
+      </div>
+    </section>
+
+    <!-- Профиль -->
+    <section class="screen" id="screen-profile" data-screen="profile" hidden>
+      <header class="screen-head">
+        <h2 class="screen-title">Профиль</h2>
+      </header>
+      <div class="profile" id="profile" aria-busy="false"></div>
+
+      <header class="screen-head screen-head-sub">
+        <h2 class="screen-title">Заказы</h2>
+        <button class="btn btn-link" id="orders-refresh" type="button">Обновить</button>
+      </header>
+      <div class="orders" id="orders" aria-busy="false" aria-label="Мои заказы"></div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar" role="tablist" aria-label="Разделы">
+    <button class="tab" type="button" role="tab" data-tab="catalog" aria-selected="true" aria-controls="screen-catalog">
+      <span class="tab-icon-wrap">
+        <svg class="tab-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="tab-label">Каталог</span>
+    </button>
+    <button class="tab" type="button" role="tab" data-tab="favorites" aria-selected="false" aria-controls="screen-favorites">
+      <span class="tab-icon-wrap">
+        <svg class="tab-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16.2 3.9 10a3.9 3.9 0 0 1 5.5-5.5l.6.6.6-.6A3.9 3.9 0 0 1 16.1 10z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span class="badge" id="badge-fav" hidden></span>
+      </span>
+      <span class="tab-label">Избранное</span>
+    </button>
+    <button class="tab" type="button" role="tab" data-tab="cart" aria-selected="false" aria-controls="screen-cart">
+      <span class="tab-icon-wrap">
+        <svg class="tab-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h2l1.6 9.2a1.5 1.5 0 0 0 1.5 1.3h6.4a1.5 1.5 0 0 0 1.5-1.2L17 7H6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="16.5" r="1.2" fill="currentColor"/><circle cx="14.5" cy="16.5" r="1.2" fill="currentColor"/></svg>
+        <span class="badge" id="badge-cart" hidden></span>
+      </span>
+      <span class="tab-label">Корзина</span>
+    </button>
+    <button class="tab" type="button" role="tab" data-tab="profile" aria-selected="false" aria-controls="screen-profile">
+      <span class="tab-icon-wrap">
+        <svg class="tab-icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 17c.8-3 3.1-4.6 6-4.6s5.2 1.6 6 4.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </span>
+      <span class="tab-label">Профиль</span>
+    </button>
+  </nav>
+
+  <!-- Карточка товара: bottom sheet -->
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <div class="sheet-grip" id="sheet-grip" aria-hidden="true"><span></span></div>
+    <button class="sheet-close" id="sheet-close" type="button" aria-label="Закрыть">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+    <div class="sheet-body" id="sheet-body"></div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Фильтры каталога: шторка снизу -->
+  <div class="sheet-backdrop" id="filters-backdrop" hidden></div>
+  <section class="sheet sheet-filters" id="filters-sheet" role="dialog" aria-modal="true"
+           aria-labelledby="filters-title" hidden>
+    <div class="sheet-grip" aria-hidden="true"><span></span></div>
+    <button class="sheet-close" id="filters-close" type="button" aria-label="Закрыть">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+    </button>
+    <div class="sheet-body">
+      <h2 class="sheet-title" id="filters-title">Фильтры</h2>
+      <form class="filters-form" id="filters-form" novalidate autocomplete="off">
+        <div class="field-pair">
+          <label class="field">
+            <span class="field-label">Цена от</span>
+            <input id="f-min" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Цена от">
+          </label>
+          <label class="field">
+            <span class="field-label">Цена до</span>
+            <input id="f-max" type="number" inputmode="numeric" min="0" placeholder="—" aria-label="Цена до">
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Бренд</span>
+          <input id="f-brand" type="text" placeholder="Любой" maxlength="60" aria-label="Бренд">
+        </label>
+        <label class="field">
+          <span class="field-label">Размер</span>
+          <input id="f-size" type="text" placeholder="Например, M" maxlength="10" aria-label="Размер">
+        </label>
+        <div class="sheet-actions">
+          <button class="btn btn-primary btn-lg btn-block" type="submit">Применить</button>
+          <button class="btn btn-ghost" id="filters-reset" type="button">Сбросить</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <template id="skeleton-card">
+    <article class="card is-skeleton" aria-hidden="true">
+      <div class="card-media skeleton"></div>
+      <div class="card-info">
+        <div class="skeleton line w-40"></div>
+        <div class="skeleton line w-80"></div>
+        <div class="skeleton line w-60"></div>
+      </div>
+    </article>
+  </template>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
