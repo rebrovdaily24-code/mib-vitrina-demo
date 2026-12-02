@@ -21,6 +21,8 @@ python -m webapp.server
 Нужны переменные окружения: `BOT_TOKEN` (для проверки Telegram initData),
 `WEBAPP_PORT`, `DB_PATH`.
 
-## Связаться и получить полную версию- Telegram: **@luciferofficial1337**
+## Связаться и получить полную версию
+
+Telegram: **@luciferofficial1337**
 
 Лицензия: см. `LICENSE.txt` (если приложена) — иначе все права у владельца MIB.
