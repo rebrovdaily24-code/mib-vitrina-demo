@@ -22,7 +22,7 @@ python -m webapp.server
 `WEBAPP_PORT`, `DB_PATH`.
 
 ## Связаться и получить полную версию
-Шаблон контакта — замените на свои данные:
+Связаться с нами:
 
 - Telegram: **@luciferofficial1337**
 - Почта: —
